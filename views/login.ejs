@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — FBupload Pro</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="login-page">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-icon" style="width:38px;height:38px;font-size:18px">∞</div>
+      FBupload <span>Pro</span>
+    </div>
+
+    <div class="login-heading">Agency Portal</div>
+    <div class="login-sub">Sign in to manage your Facebook automation</div>
+
+    <% if (error) { %>
+      <div class="alert alert-error">❌ <%= error %></div>
+    <% } %>
+
+    <form method="POST" action="/login">
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" name="email" class="form-control" placeholder="admin@agency.com" required autofocus>
+      </div>
+      <div class="form-group" style="margin-bottom:24px">
+        <label class="form-label">Password</label>
+        <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn btn-primary w-full" style="padding:12px;font-size:15px;justify-content:center">
+        Sign In to Agency Portal
+      </button>
+    </form>
+
+    <p style="text-align:center;margin-top:20px;font-size:12.5px;color:var(--text3)">
+      Facebook Automation — Personal Use Only
+    </p>
+  </div>
+</div>
+</body>
+</html>

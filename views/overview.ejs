@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Overview — FBupload Pro</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('partials/topbar') %>
+<div class="page">
+  <div class="breadcrumb"><span class="breadcrumb-icon">›_</span><span>AGENCY</span><span class="sep">›</span><span class="current">OVERVIEW</span></div>
+
+  <div class="page-header">
+    <div>
+      <div class="page-title">Overview</div>
+      <div class="page-subtitle">Your agency automation at a glance</div>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">FB Accounts</div>
+      <div class="stat-value"><%= stats.accounts %></div>
+      <div class="stat-sub">Connected accounts</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Active Pages</div>
+      <div class="stat-value"><%= stats.pages %></div>
+      <div class="stat-sub">Automation running</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Posts Today</div>
+      <div class="stat-value"><%= stats.postsToday %></div>
+      <div class="stat-sub">Successfully published</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Errors Today</div>
+      <div class="stat-value" style="color:<%= stats.errorsToday > 0 ? 'var(--red)' : 'var(--text)' %>"><%= stats.errorsToday %></div>
+      <div class="stat-sub">Failed posts</div>
+    </div>
+  </div>
+
+  <!-- Recent logs -->
+  <div class="card">
+    <div style="padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+      <div style="font-size:15px;font-weight:700">Recent Activity</div>
+      <a href="/logs" class="btn btn-outline btn-sm">View All Logs</a>
+    </div>
+    <% if (recentLogs.length === 0) { %>
+      <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <div class="empty-title">No activity yet</div>
+        <div class="empty-desc">Add a Facebook account, connect pages, and automation will appear here.</div>
+        <a href="/fb-accounts" class="btn btn-primary">Get Started →</a>
+      </div>
+    <% } else { %>
+      <% recentLogs.forEach(log => { %>
+        <div style="display:grid;grid-template-columns:160px 80px 1fr;gap:16px;padding:13px 24px;border-bottom:1px solid var(--border);align-items:center;font-size:13px">
+          <div style="color:var(--text3);font-family:'JetBrains Mono',monospace;font-size:11.5px"><%= new Date(log.timestamp).toLocaleString() %></div>
+          <div>
+            <% if (log.type==='success') { %><span class="status status-active"><span class="status-dot"></span>OK</span>
+            <% } else if (log.type==='error') { %><span class="status" style="background:var(--red-light);color:var(--red)"><span class="status-dot"></span>ERR</span>
+            <% } else { %><span class="status status-verified"><span class="status-dot"></span>INFO</span><% } %>
+          </div>
+          <div style="color:var(--text2)"><% if(log.pageName){%><strong style="color:var(--text)"><%= log.pageName %></strong> — <%}%><%= log.message %></div>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+
+  <% if (stats.pages === 0) { %>
+  <div style="margin-top:24px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+    <div class="card" style="padding:24px">
+      <div style="font-size:28px;margin-bottom:12px">1️⃣</div>
+      <div style="font-size:15px;font-weight:700;margin-bottom:6px">Configure BYOC</div>
+      <div class="text-muted" style="font-size:13px;margin-bottom:16px">Add your Facebook App ID & Secret in Settings</div>
+      <a href="/settings" class="btn btn-primary btn-sm">Go to Settings →</a>
+    </div>
+    <div class="card" style="padding:24px">
+      <div style="font-size:28px;margin-bottom:12px">2️⃣</div>
+      <div style="font-size:15px;font-weight:700;margin-bottom:6px">Connect FB Accounts</div>
+      <div class="text-muted" style="font-size:13px;margin-bottom:16px">Connect the Facebook accounts that manage your pages</div>
+      <a href="/fb-accounts" class="btn btn-primary btn-sm">Connect Account →</a>
+    </div>
+    <div class="card" style="padding:24px">
+      <div style="font-size:28px;margin-bottom:12px">3️⃣</div>
+      <div style="font-size:15px;font-weight:700;margin-bottom:6px">Add Pages & Automation</div>
+      <div class="text-muted" style="font-size:13px;margin-bottom:16px">Select a page, set source platform and posts per day</div>
+      <a href="/pages" class="btn btn-primary btn-sm">Add Page →</a>
+    </div>
+  </div>
+  <% } %>
+</div>
+<script src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings — FBupload Pro</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('partials/topbar') %>
+<div class="page" style="max-width:760px">
+  <div class="breadcrumb"><span class="breadcrumb-icon">›_</span><span>AGENCY</span><span class="sep">›</span><span class="current">SETTINGS</span></div>
+
+  <div class="page-header">
+    <div>
+      <div class="page-title">Agency Settings</div>
+      <div class="page-subtitle">Manage your agency configuration and API credentials.</div>
+    </div>
+  </div>
+
+  <!-- BYOC Config -->
+  <div class="settings-section">
+    <div class="settings-section-header">
+      <div class="settings-section-title">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+        BYOC CONFIGURATION
+      </div>
+      <% if (settings.byoc && settings.byoc.appId) { %>
+        <button class="btn btn-danger btn-sm" onclick="removeByoc()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+          Remove
+        </button>
+      <% } %>
+    </div>
+
+    <% if (settings.byoc && settings.byoc.appId) { %>
+      <div class="byoc-app-name"><%= settings.byoc.appName || 'My App' %></div>
+      <div class="byoc-app-id">App ID: <%= settings.byoc.appId %></div>
+
+      <div class="verified-banner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <div>
+          <div class="verified-title">App Credentials Verified</div>
+          <div class="verified-sub">Your agency is ready to connect Facebook accounts.</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">APP SECRET</label>
+        <div class="secret-field">
+          <input type="password" id="appSecretDisplay" class="form-control" value="<%= settings.byoc.appSecret || '' %>" readonly>
+          <button class="secret-toggle" onclick="toggleSecret('appSecretDisplay')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px">
+        <div class="form-hint">Remove existing accounts to update App ID.</div>
+        <button class="btn btn-outline" onclick="openModal('updateByocModal')">Update Credentials</button>
+      </div>
+    <% } else { %>
+      <div style="margin-bottom:16px;font-size:13.5px;color:var(--text2);line-height:1.6">
+        Configure your own Facebook App credentials (BYOC — Bring Your Own Credentials) to connect Facebook accounts and manage pages through the official Graph API.
+      </div>
+      <div class="form-group">
+        <label class="form-label">App Name</label>
+        <input type="text" id="appName" class="form-control" placeholder="My Facebook App">
+      </div>
+      <div class="form-group">
+        <label class="form-label">App ID</label>
+        <input type="text" id="appId" class="form-control" placeholder="1489147046198731">
+        <div class="form-hint">From <a href="https://developers.facebook.com/apps" target="_blank">Facebook Developer Portal</a> → Your App → Settings → Basic</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">App Secret</label>
+        <div class="secret-field">
+          <input type="password" id="appSecret" class="form-control" placeholder="••••••••••••••••">
+          <button class="secret-toggle" onclick="toggleSecret('appSecret')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="saveByoc()">Save Credentials</button>
+    <% } %>
+  </div>
+
+  <!-- yt-dlp / system settings -->
+  <div class="settings-section">
+    <div class="settings-section-header">
+      <div class="settings-section-title">⚙️ SYSTEM SETTINGS</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">yt-dlp Status</label>
+      <div id="ytdlpStatus" style="cursor:pointer" onclick="checkYtdlp()">
+        <span class="status status-inactive">Click to check</span>
+      </div>
+      <div class="form-hint">Required for downloading videos. Install with: <code style="background:var(--surface2);padding:2px 6px;border-radius:4px">pip install yt-dlp</code></div>
+    </div>
+    <hr class="divider">
+    <div class="form-group">
+      <label class="form-label">Change Admin Password</label>
+      <div class="form-row">
+        <input type="password" id="curPass" class="form-control" placeholder="Current password">
+        <input type="password" id="newPass" class="form-control" placeholder="New password">
+      </div>
+    </div>
+    <button class="btn btn-outline" onclick="changePassword()">Update Password</button>
+  </div>
+</div>
+
+<!-- Update BYOC Modal -->
+<div class="modal-overlay" id="updateByocModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('updateByocModal')">×</button>
+    <div class="modal-header">
+      <div class="modal-title">Update App Credentials</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">App Name</label>
+        <input type="text" id="appName" class="form-control" value="<%= settings.byoc?.appName || '' %>">
+      </div>
+      <div class="form-group">
+        <label class="form-label">App ID</label>
+        <input type="text" id="appId" class="form-control" value="<%= settings.byoc?.appId || '' %>">
+      </div>
+      <div class="form-group mb-0">
+        <label class="form-label">App Secret</label>
+        <div class="secret-field">
+          <input type="password" id="appSecret" class="form-control" value="<%= settings.byoc?.appSecret || '' %>">
+          <button class="secret-toggle" onclick="toggleSecret('appSecret')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('updateByocModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveByoc();closeModal('updateByocModal')">Save</button>
+    </div>
+  </div>
+</div>
+
+<script src="/js/main.js"></script>
+<script>
+async function removeByoc() {
+  if (!confirm('Remove BYOC configuration? This will also disconnect all FB accounts.')) return;
+  const res = await fetch('/settings/byoc/remove', { method: 'POST' });
+  const data = await res.json();
+  showToast(data.message, data.success ? 'success' : 'error');
+  if (data.success) setTimeout(() => location.reload(), 800);
+}
+
+async function changePassword() {
+  const cur = document.getElementById('curPass').value;
+  const nw = document.getElementById('newPass').value;
+  if (!cur || !nw) return showToast('Fill both fields', 'error');
+  const res = await fetch('/settings/password', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ currentPassword: cur, newPassword: nw })
+  });
+  const data = await res.json();
+  showToast(data.message, data.success ? 'success' : 'error');
+}
+</script>
+</body>
+</html>

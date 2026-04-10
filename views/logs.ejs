@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Logs — FBupload Pro</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('partials/topbar') %>
+<div class="page">
+  <div class="breadcrumb"><span class="breadcrumb-icon">›_</span><span>AGENCY</span><span class="sep">›</span><span class="current">LOGS</span></div>
+  <div class="page-header">
+    <div>
+      <div class="page-title">Activity Logs</div>
+      <div class="page-subtitle">All automation activity — downloads, uploads, errors.</div>
+    </div>
+    <form method="POST" action="/logs/clear" onsubmit="return confirm('Clear all logs?')">
+      <button type="submit" class="btn btn-danger btn-sm">Clear All</button>
+    </form>
+  </div>
+  <div class="card">
+    <% if (logs.length === 0) { %>
+      <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <div class="empty-title">No logs yet</div>
+        <div class="empty-desc">Activity appears here once automation starts running.</div>
+      </div>
+    <% } else { %>
+      <% logs.forEach(log => { %>
+        <div style="display:grid;grid-template-columns:170px 80px 1fr;gap:16px;padding:13px 24px;border-bottom:1px solid var(--border);align-items:center;font-size:13px">
+          <div style="color:var(--text3);font-family:'JetBrains Mono',monospace;font-size:11px"><%= new Date(log.timestamp).toLocaleString() %></div>
+          <div>
+            <% if(log.type==='success'){ %><span class="status status-active"><span class="status-dot"></span>OK</span>
+            <% } else if(log.type==='error'){ %><span class="status" style="background:var(--red-light);color:var(--red)"><span class="status-dot"></span>ERR</span>
+            <% } else { %><span class="status status-verified"><span class="status-dot"></span>INFO</span><% } %>
+          </div>
+          <div style="color:var(--text2)">
+            <% if(log.pageName){ %><strong style="color:var(--text)"><%= log.pageName %></strong> — <%}%><%= log.message %>
+          </div>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+</div>
+<script src="/js/main.js"></script>
+</body>
+</html>

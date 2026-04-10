@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pages — FBupload Pro</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .content-type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+    .ct-option{border:1.5px solid var(--border2);border-radius:8px;padding:10px 12px;cursor:pointer;text-align:center;transition:all .15s}
+    .ct-option:hover{border-color:var(--accent)}
+    .ct-option.selected{border-color:var(--accent);background:var(--accent-light)}
+    .ct-option input{display:none}
+    .ct-icon{font-size:20px;margin-bottom:4px}
+    .ct-label{font-size:12px;font-weight:600}
+    .platform-select{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
+    .plat-opt{border:1.5px solid var(--border2);border-radius:8px;padding:8px 6px;cursor:pointer;text-align:center;transition:all .15s}
+    .plat-opt:hover{border-color:var(--accent)}
+    .plat-opt.selected{border-color:var(--accent);background:var(--accent-light)}
+    .plat-opt input{display:none}
+    .plat-icon{font-size:18px;margin-bottom:2px}
+    .plat-label{font-size:11px;font-weight:600;color:var(--text2)}
+    .badge-ct{font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;margin-left:4px}
+    .badge-video{background:#dbeafe;color:#1d4ed8}
+    .badge-image{background:#fce7f3;color:#be185d}
+    .badge-both{background:#f3e8ff;color:#7c3aed}
+    /* bulk step bar */
+    .bulk-step-bar{display:flex;align-items:center;padding:0 20px;border-bottom:1px solid var(--border);background:var(--surface2)}
+    .bstep{display:flex;align-items:center;gap:7px;padding:12px 10px;font-size:12px;color:var(--text3);font-weight:500}
+    .bstep.active{color:var(--accent)}
+    .bstep.done{color:#16a34a}
+    .bstep-num{width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+    .bstep.done .bstep-num{background:#16a34a;color:#fff;border-color:#16a34a}
+    .bstep-arrow{color:var(--text3);font-size:12px;padding:0 2px}
+    .bulk-step-panel{display:none}
+    .bulk-step-panel.active{display:block}
+    .info-banner{background:var(--accent-light);border:1px solid var(--accent);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--accent);margin-bottom:14px}
+    /* checklist */
+    .page-checklist{display:flex;flex-direction:column;gap:6px;max-height:250px;overflow-y:auto}
+    .page-check-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1.5px solid var(--border2);border-radius:8px;cursor:pointer;transition:all .15s;user-select:none}
+    .page-check-item:hover{border-color:var(--accent);background:var(--surface2)}
+    .page-check-item.checked{border-color:var(--accent);background:var(--accent-light)}
+    .page-check-item input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px;flex-shrink:0}
+    .page-check-avatar{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+    .page-check-name{font-size:13px;font-weight:600;color:var(--text);flex:1}
+    .page-check-id{font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace}
+    .page-check-fans{font-size:11px;color:var(--text3);white-space:nowrap}
+    .select-all-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+    .select-all-row span{font-size:12px;color:var(--text2)}
+    .link-btn{background:none;border:none;color:var(--accent);font-size:12px;cursor:pointer;padding:0;font-weight:600}
+    /* defaults box */
+    .defaults-box{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:14px;margin-top:14px}
+    .defaults-box-label{font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.05em;text-transform:uppercase;margin-bottom:10px}
+    .defaults-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}
+    .ct-mini{display:flex;gap:4px}
+    .ct-mini-btn{flex:1;font-size:11px;padding:6px 2px;border:1px solid var(--border2);border-radius:6px;background:var(--surface);color:var(--text2);cursor:pointer;text-align:center;transition:all .15s}
+    .ct-mini-btn.active{background:var(--accent-light);color:var(--accent);border-color:var(--accent);font-weight:600}
+    /* per-page rows */
+    .per-page-row{border:1px solid var(--border2);border-radius:8px;margin-bottom:8px;overflow:hidden}
+    .per-page-header{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--surface);cursor:pointer;transition:background .12s}
+    .per-page-header:hover{background:var(--surface2)}
+    .per-page-avatar{width:32px;height:32px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+    .per-page-name{font-size:13px;font-weight:600;color:var(--text);flex:1}
+    .per-page-summary{font-size:11px;color:var(--text3);white-space:nowrap;margin-right:6px}
+    .badge-default{font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;background:#dcfce7;color:#16a34a;white-space:nowrap}
+    .badge-custom-pill{font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;background:var(--accent-light);color:var(--accent);white-space:nowrap}
+    .chevron{font-size:10px;color:var(--text3);transition:transform .2s}
+    .chevron.open{transform:rotate(180deg)}
+    .per-page-body{display:none;padding:12px 14px;border-top:1px solid var(--border);background:var(--surface2)}
+    .per-page-body.open{display:block}
+    .per-page-grid{display:grid;grid-template-columns:1.1fr 1.6fr 0.7fr 0.7fr 1fr;gap:10px;align-items:end}
+    .reset-link{font-size:11px;color:var(--text3);background:none;border:none;cursor:pointer;text-decoration:underline;padding:0;margin-top:8px;display:inline-block}
+    .spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;display:inline-block;margin-right:6px;vertical-align:middle}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .fetch-empty{text-align:center;padding:24px;color:var(--text3);font-size:13px}
+  </style>
+</head>
+<body>
+<%- include('partials/topbar') %>
+<div class="page">
+  <div class="breadcrumb"><span class="breadcrumb-icon">›_</span><span>AGENCY</span><span class="sep">›</span><span class="current">PAGES</span></div>
+  <div class="page-header">
+    <div>
+      <div class="page-title">Manage Pages</div>
+      <div class="page-subtitle">Connected Facebook pages for automated posting.</div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-outline" onclick="openBulkModal()">📋 Bulk Add</button>
+      <button class="btn btn-primary" onclick="openAddPageModal()">+ Add Page</button>
+    </div>
+  </div>
+  <div class="filter-bar">
+    <span class="filter-count"><%= pages.length %> Total Pages</span>
+    <span style="font-size:14px;font-weight:600;color:var(--text)">Active Automation Pages</span>
+    <div style="margin-left:auto">
+      <div class="search-input-wrap" style="margin-bottom:0">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" class="search-input" placeholder="Search pages or sources..." oninput="filterPages(this.value)">
+      </div>
+    </div>
+  </div>
+  <% if (pages.length === 0) { %>
+    <div class="card">
+      <div class="empty-state">
+        <div class="empty-icon">📄</div>
+        <div class="empty-title">No pages added yet</div>
+        <div class="empty-desc">Add a page to start automation. Pick a source platform — Instagram, YouTube, TikTok, or even another Facebook page.</div>
+        <div style="display:flex;gap:10px;justify-content:center">
+          <button class="btn btn-outline" onclick="openBulkModal()">📋 Bulk Add</button>
+          <button class="btn btn-primary" onclick="openAddPageModal()">+ Add First Page</button>
+        </div>
+      </div>
+    </div>
+  <% } else { %>
+    <div class="pages-list" id="pagesList">
+      <% pages.forEach(pg => { %>
+        <div class="page-card" data-name="<%= (pg.name||pg.fbPageId).toLowerCase() %>">
+          <div class="page-thumb"><%= pg.emoji || '📄' %></div>
+          <div class="page-info">
+            <div class="page-name"><%= pg.name || pg.fbPageId %><span class="badge-ct badge-<%= pg.contentType||'video' %>"><%= (pg.contentType||'video').toUpperCase() %></span></div>
+            <div class="page-id">ID: <%= pg.fbPageId %></div>
+          </div>
+          <div class="page-source">
+            <% if(pg.platform==='instagram'){%>📸<%}else if(pg.platform==='youtube'){%>▶️<%}else if(pg.platform==='facebook'){%>📘<%}else{%>🎵<%}%>
+            <%= pg.sourceIdentity %>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="status <%= pg.active?'status-active':'status-inactive' %>"><span class="status-dot"></span><%= pg.active?'Active':'Paused' %></span>
+            <div style="text-align:right;margin-left:8px">
+              <div class="page-stat-val"><%= pg.postsPerDay||1 %>/day</div>
+              <div class="page-stat-lbl">Posts</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-outline btn-sm" onclick="togglePage('<%= pg.id %>')"><%= pg.active?'Pause':'Resume' %></button>
+            <form method="POST" action="/pages/delete/<%= pg.id %>" onsubmit="return confirm('Delete this automation?')">
+              <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+            </form>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+</div>
+
+<!-- ADD PAGE MODAL (single, 2-step) -->
+<div class="modal-overlay" id="addPageModal">
+  <div class="modal" style="max-width:560px">
+    <button class="modal-close" onclick="closeModal('addPageModal');resetAddPageModal()">×</button>
+    <div class="modal-header">
+      <div class="modal-title">Add New Page</div>
+      <div class="modal-step" id="modalStep">Step 1 of 2: Select Page</div>
+      <div class="step-dots" style="margin-top:10px"><div class="step-dot active"></div><div class="step-dot pending"></div></div>
+    </div>
+    <div class="modal-body" id="step1">
+      <div class="section-label">Select Facebook Account <span class="connected-count"><%= accounts.length %> Connected</span></div>
+      <div class="search-input-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" class="search-input" placeholder="Search connected accounts..." oninput="filterList('accSearch','accountList')" id="accSearch">
+      </div>
+      <div class="selectable-list" id="accountList">
+        <% if(accounts.length===0){ %><div style="padding:20px;text-align:center;color:var(--text3);font-size:13px">No accounts connected. <a href="/fb-accounts">Connect one first →</a></div><% }else{ %>
+        <% accounts.forEach(acc=>{ %>
+          <div class="selectable-item" onclick="selectAccount('<%= acc.id %>',this)">
+            <div class="selectable-avatar"><%= acc.name.charAt(0).toUpperCase() %></div>
+            <div><div class="selectable-name"><%= acc.name %></div><div class="selectable-id">ID: <%= (acc.fbUserId||'').substring(0,14) %>...</div></div>
+            <div class="radio-dot"></div>
+          </div>
+        <% }) %><% } %>
+      </div>
+      <div style="margin-top:14px">
+        <div class="section-label">Select Managed Page</div>
+        <div class="search-input-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" class="search-input" placeholder="Search pages..." oninput="filterList('pgSearch','pageList')" id="pgSearch">
+        </div>
+        <div class="selectable-list" id="pageList" style="max-height:200px">
+          <div style="padding:16px;text-align:center;color:var(--text3);font-size:13px">Select an account to load its pages</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-body" id="step2" style="display:none">
+      <form method="POST" action="/pages/add" id="addPageForm">
+        <input type="hidden" name="fbPageId" id="hiddenPageId">
+        <input type="hidden" name="fbAccountId" id="hiddenAccountId">
+        <div class="form-group">
+          <label class="form-label">Source Platform</label>
+          <div class="platform-select">
+            <label class="plat-opt selected" onclick="selectPlatform('instagram',this)"><input type="radio" name="platform" value="instagram" checked><div class="plat-icon">📸</div><div class="plat-label">Instagram</div></label>
+            <label class="plat-opt" onclick="selectPlatform('youtube',this)"><input type="radio" name="platform" value="youtube"><div class="plat-icon">▶️</div><div class="plat-label">YouTube</div></label>
+            <label class="plat-opt" onclick="selectPlatform('tiktok',this)"><input type="radio" name="platform" value="tiktok"><div class="plat-icon">🎵</div><div class="plat-label">TikTok</div></label>
+            <label class="plat-opt" onclick="selectPlatform('facebook',this)"><input type="radio" name="platform" value="facebook"><div class="plat-icon">📘</div><div class="plat-label">Facebook</div></label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" id="sourceLabel">Source Identity</label>
+          <input type="text" name="sourceIdentity" id="sourceIdentity" class="form-control" placeholder="@username or channel_id" required>
+          <div class="form-hint" id="sourceHint">Videos will be scraped from this profile and posted to <strong id="selectedPageDisplay">the page</strong>.</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Content Type</label>
+          <div class="content-type-grid">
+            <label class="ct-option selected" onclick="selectContentType('video',this)"><input type="radio" name="contentType" value="video" checked><div class="ct-icon">🎬</div><div class="ct-label">Video / Reels</div></label>
+            <label class="ct-option" onclick="selectContentType('image',this)"><input type="radio" name="contentType" value="image"><div class="ct-icon">🖼️</div><div class="ct-label">Images / Photos</div></label>
+            <label class="ct-option" onclick="selectContentType('both',this)"><input type="radio" name="contentType" value="both"><div class="ct-icon">✨</div><div class="ct-label">Both</div></label>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="margin-bottom:0">
+            <label class="form-label">Posts Per Day</label>
+            <select name="postsPerDay" class="form-control">
+              <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0">
+            <label class="form-label">Timezone</label>
+            <select name="timezone" class="form-control">
+              <option value="Asia/Karachi">Asia/Karachi (GMT+5)</option>
+              <option value="America/New_York">America/New_York (GMT-5)</option>
+              <option value="America/Los_Angeles">America/Los_Angeles (GMT-8)</option>
+              <option value="Europe/London">Europe/London (GMT+0)</option>
+              <option value="Asia/Dubai">Asia/Dubai (GMT+4)</option>
+              <option value="Asia/Kolkata">Asia/Kolkata (GMT+5:30)</option>
+              <option value="UTC">UTC</option>
+            </select>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer" id="footerStep1" style="justify-content:space-between">
+      <button class="btn btn-outline" onclick="closeModal('addPageModal');resetAddPageModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="goToStep2()">Next →</button>
+    </div>
+    <div class="modal-footer" id="footerStep2" style="display:none;justify-content:space-between">
+      <button class="btn btn-outline" onclick="goBackStep1()">← Back</button>
+      <button class="btn btn-primary" onclick="document.getElementById('addPageForm').submit()">Start Automation</button>
+    </div>
+  </div>
+</div>
+
+<!-- BULK ADD MODAL (3-step: account → fetch pages → per-page config) -->
+<div class="modal-overlay" id="bulkModal">
+  <div class="modal" style="max-width:800px">
+    <button class="modal-close" onclick="closeModal('bulkModal');resetBulkModal()">×</button>
+    <div class="modal-header" style="padding-bottom:0">
+      <div class="modal-title">📋 Bulk Add Pages</div>
+      <div class="modal-step" id="bulkStepLabel">Step 1 of 3: Select Account</div>
+    </div>
+    <div class="bulk-step-bar">
+      <div class="bstep active" id="bstep1"><span class="bstep-num">1</span> FB Account</div>
+      <span class="bstep-arrow">›</span>
+      <div class="bstep" id="bstep2"><span class="bstep-num">2</span> Select Pages</div>
+      <span class="bstep-arrow">›</span>
+      <div class="bstep" id="bstep3"><span class="bstep-num">3</span> Source & Schedule</div>
+    </div>
+
+    <!-- STEP 1 -->
+    <div class="bulk-step-panel active" id="bpanel1">
+      <div class="modal-body">
+        <div class="section-label" style="margin-bottom:10px">Choose which Facebook account to fetch pages from</div>
+        <div class="selectable-list" id="bulkAccountList">
+          <% if(accounts.length===0){ %><div style="padding:20px;text-align:center;color:var(--text3);font-size:13px">No accounts connected. <a href="/fb-accounts">Connect one first →</a></div><% }else{ %>
+          <% accounts.forEach(acc=>{ %>
+            <div class="selectable-item" onclick="selectBulkAccount('<%= acc.id %>','<%= acc.name %>',this)">
+              <div class="selectable-avatar"><%= acc.name.charAt(0).toUpperCase() %></div>
+              <div><div class="selectable-name"><%= acc.name %></div><div class="selectable-id">ID: <%= (acc.fbUserId||'').substring(0,16) %>...</div></div>
+              <div class="radio-dot"></div>
+            </div>
+          <% }) %><% } %>
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content:space-between">
+        <button class="btn btn-outline" onclick="closeModal('bulkModal');resetBulkModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="goBulkStep2()">Fetch Pages →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="bulk-step-panel" id="bpanel2">
+      <div class="modal-body">
+        <div class="select-all-row">
+          <span id="checkCount">0 pages loaded</span>
+          <button class="link-btn" onclick="bulkSelectAll()">Select all</button>
+        </div>
+        <div class="page-checklist" id="pageChecklist">
+          <div class="fetch-empty">Loading your pages...</div>
+        </div>
+        <div class="defaults-box">
+          <div class="defaults-box-label">Default settings — applies to all selected pages</div>
+          <div class="defaults-grid">
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label" style="font-size:10px">Platform</label>
+              <select class="form-control" id="defPlatform" style="font-size:12px;padding:6px 8px">
+                <option value="youtube">▶️ YouTube</option>
+                <option value="instagram">📸 Instagram</option>
+                <option value="facebook">📘 Facebook</option>
+                <option value="tiktok">🎵 TikTok</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label" style="font-size:10px">Source URL / Username</label>
+              <input type="text" class="form-control" id="defSource" placeholder="@username or URL" style="font-size:12px;padding:6px 8px">
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label" style="font-size:10px">Posts / Day</label>
+              <select class="form-control" id="defPpd" style="font-size:12px;padding:6px 8px">
+                <option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label" style="font-size:10px">Content Type</label>
+              <div class="ct-mini" id="defCTRow">
+                <button class="ct-mini-btn" onclick="setDefCT(this,'image')" type="button">Img</button>
+                <button class="ct-mini-btn active" onclick="setDefCT(this,'video')" type="button">Reel</button>
+                <button class="ct-mini-btn" onclick="setDefCT(this,'both')" type="button">Both</button>
+              </div>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:0;margin-top:10px">
+            <label class="form-label" style="font-size:10px">Timezone</label>
+            <select class="form-control" id="defTimezone" style="font-size:12px;padding:6px 8px;max-width:280px">
+              <option value="Asia/Karachi">Asia/Karachi (GMT+5)</option>
+              <option value="America/New_York">America/New_York (GMT-5)</option>
+              <option value="America/Los_Angeles">America/Los_Angeles (GMT-8)</option>
+              <option value="Europe/London">Europe/London (GMT+0)</option>
+              <option value="Asia/Dubai">Asia/Dubai (GMT+4)</option>
+              <option value="Asia/Kolkata">Asia/Kolkata (GMT+5:30)</option>
+              <option value="UTC">UTC</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content:space-between">
+        <button class="btn btn-outline" onclick="goBulkStep1()">← Back</button>
+        <div style="display:flex;align-items:center;gap:12px">
+          <span style="font-size:12px;color:var(--text3)" id="selectedCountLabel">0 selected</span>
+          <button class="btn btn-primary" onclick="goBulkStep3()">Next: Configure →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="bulk-step-panel" id="bpanel3">
+      <div class="modal-body">
+        <div class="info-banner" id="step3Banner"></div>
+        <div id="perPageList" style="max-height:420px;overflow-y:auto;"></div>
+      </div>
+      <form method="POST" action="/pages/bulk-add-fetch" id="bulkFetchForm">
+        <input type="hidden" name="fbAccountId" id="bulkAccountIdInput">
+        <input type="hidden" name="pagesData" id="bulkPagesDataInput">
+        <div class="modal-footer" style="justify-content:space-between">
+          <button type="button" class="btn btn-outline" onclick="goBulkStep2()">← Back</button>
+          <div style="display:flex;align-items:center;gap:12px">
+            <span style="font-size:12px;color:var(--text3)" id="step3CountLabel"></span>
+            <button type="submit" class="btn btn-primary" onclick="return submitBulk()">🚀 Start Automation for All</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="/js/main.js"></script>
+<script>
+// ── Single add modal ──
+function openAddPageModal(){resetAddPageModal();openModal('addPageModal')}
+const PLATFORM_HINTS={instagram:'Paste @username — reels/posts scraped via yt-dlp',youtube:'Paste @channel or channel_id — videos scraped via yt-dlp',tiktok:'Paste @username — videos scraped via yt-dlp',facebook:'Paste a Facebook Page URL or Page ID'};
+const PLATFORM_PH={instagram:'@username (e.g. natgeo)',youtube:'@channel or UCxxxxxx channel ID',tiktok:'@username (e.g. mrbeast)',facebook:'https://www.facebook.com/PageName or Page ID'};
+function selectPlatform(val,el){document.querySelectorAll('.plat-opt').forEach(e=>e.classList.remove('selected'));el.classList.add('selected');el.querySelector('input').checked=true;document.getElementById('sourceHint').innerHTML=PLATFORM_HINTS[val]+' — posted to <strong id="selectedPageDisplay">'+(window._selectedPageName||'the page')+'</strong>.';document.getElementById('sourceIdentity').placeholder=PLATFORM_PH[val]}
+function selectContentType(val,el){document.querySelectorAll('.ct-option').forEach(e=>e.classList.remove('selected'));el.classList.add('selected');el.querySelector('input').checked=true}
+window.goToStep2=function(){if(!selectedAccountId)return showToast('Select a Facebook account','error');if(!selectedPageId)return showToast('Select a managed page','error');document.getElementById('step1').style.display='none';document.getElementById('step2').style.display='';document.getElementById('footerStep1').style.display='none';document.getElementById('footerStep2').style.display='flex';document.getElementById('modalStep').textContent='Step 2 of 2: Automation Settings';window._selectedPageName=selectedPageName;document.getElementById('selectedPageDisplay').textContent=selectedPageName;document.querySelectorAll('.step-dot')[0].className='step-dot done';document.querySelectorAll('.step-dot')[1].className='step-dot active';document.getElementById('hiddenPageId').value=selectedPageId;document.getElementById('hiddenAccountId').value=selectedAccountId};
+window.goBackStep1=function(){document.getElementById('step2').style.display='none';document.getElementById('step1').style.display='';document.getElementById('footerStep2').style.display='none';document.getElementById('footerStep1').style.display='flex';document.getElementById('modalStep').textContent='Step 1 of 2: Select Page';document.querySelectorAll('.step-dot')[0].className='step-dot active';document.querySelectorAll('.step-dot')[1].className='step-dot pending'};
+function filterPages(q){document.querySelectorAll('#pagesList .page-card').forEach(c=>{c.style.display=c.dataset.name.includes(q.toLowerCase())?'':'none'})}
+
+// ── Bulk modal ──
+let bulkAccountId=null,bulkAccountName='',fetchedPages=[],defContentType='video',pageOverrides={};
+const BG=['#EEEDFE','#E1F5EE','#FAECE7','#FAEEDA','#FBEAF0','#E6F1FB'];
+const TC=['#534AB7','#0F6E56','#993C1D','#854F0B','#993556','#185FA5'];
+
+function openBulkModal(){resetBulkModal();openModal('bulkModal')}
+function resetBulkModal(){
+  bulkAccountId=null;bulkAccountName='';fetchedPages=[];pageOverrides={};defContentType='video';
+  showBulkPanel(1);
+  document.querySelectorAll('#bulkAccountList .selectable-item').forEach(i=>i.classList.remove('selected'));
+  document.querySelectorAll('#bulkAccountList .radio-dot').forEach(d=>d.classList.remove('active'));
+  document.getElementById('pageChecklist').innerHTML='<div class="fetch-empty">Select an account then click Fetch Pages</div>';
+  document.getElementById('checkCount').textContent='0 pages loaded';
+  document.getElementById('selectedCountLabel').textContent='0 selected';
+  document.getElementById('perPageList').innerHTML='';
+  document.getElementById('defSource').value='';
+  document.querySelectorAll('#defCTRow .ct-mini-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('#defCTRow .ct-mini-btn')[1].classList.add('active');
+}
+
+function showBulkPanel(n){
+  [1,2,3].forEach(i=>{
+    document.getElementById('bpanel'+i).classList.toggle('active',i===n);
+    const s=document.getElementById('bstep'+i);
+    s.className='bstep'+(i<n?' done':i===n?' active':'');
+    s.querySelector('.bstep-num').textContent=i<n?'✓':i;
+  });
+  const labels=['Step 1 of 3: Select Account','Step 2 of 3: Select Pages','Step 3 of 3: Source & Schedule'];
+  document.getElementById('bulkStepLabel').textContent=labels[n-1];
+}
+
+function selectBulkAccount(id,name,el){
+  document.querySelectorAll('#bulkAccountList .selectable-item').forEach(i=>i.classList.remove('selected'));
+  document.querySelectorAll('#bulkAccountList .radio-dot').forEach(d=>d.classList.remove('active'));
+  el.classList.add('selected');el.querySelector('.radio-dot').classList.add('active');
+  bulkAccountId=id;bulkAccountName=name;
+}
+
+async function goBulkStep2(){
+  if(!bulkAccountId)return showToast('Select a Facebook account','error');
+  showBulkPanel(2);
+  const cl=document.getElementById('pageChecklist');
+  cl.innerHTML='<div class="fetch-empty"><span style="display:inline-block;width:14px;height:14px;border:2px solid #534AB7;border-top-color:transparent;border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:6px"></span> Fetching pages from Facebook...</div>';
+  try{
+    const r=await fetch('/api/fb-pages/'+bulkAccountId);
+    const data=await r.json();
+    if(!data.success||!data.pages.length){cl.innerHTML='<div class="fetch-empty">No managed pages found for this account.</div>';document.getElementById('checkCount').textContent='0 pages';return}
+    fetchedPages=data.pages;renderChecklist();
+  }catch(e){cl.innerHTML='<div class="fetch-empty" style="color:#dc2626">Failed to fetch pages. Check your access token.</div>'}
+}
+
+function renderChecklist(){
+  const cl=document.getElementById('pageChecklist');cl.innerHTML='';
+  fetchedPages.forEach((pg,i)=>{
+    const bg=BG[i%BG.length],tc=TC[i%TC.length];
+    const fans=pg.fan_count?(pg.fan_count>=1000?(pg.fan_count/1000).toFixed(0)+'K':pg.fan_count)+' followers':'';
+    const div=document.createElement('div');div.className='page-check-item';div.dataset.pgId=pg.id;
+    div.innerHTML=`<input type="checkbox" onclick="event.stopPropagation();toggleCheck(this)"><div class="page-check-avatar" style="background:${bg};color:${tc}">${pg.name.charAt(0)}</div><div style="flex:1"><div class="page-check-name">${pg.name}</div><div class="page-check-id">ID: ${pg.id}</div></div><div class="page-check-fans">${fans}</div>`;
+    div.onclick=function(e){if(e.target.type==='checkbox')return;const cb=div.querySelector('input');cb.checked=!cb.checked;toggleCheck(cb)};
+    cl.appendChild(div);
+  });
+  document.getElementById('checkCount').textContent=fetchedPages.length+' pages loaded';
+  updateSelectedCount();
+}
+
+function toggleCheck(cb){const item=cb.closest('.page-check-item');item.classList.toggle('checked',cb.checked);updateSelectedCount()}
+function updateSelectedCount(){const n=document.querySelectorAll('#pageChecklist .page-check-item.checked').length;document.getElementById('selectedCountLabel').textContent=n+' selected'}
+function bulkSelectAll(){
+  const items=document.querySelectorAll('#pageChecklist .page-check-item');
+  const all=Array.from(items).every(i=>i.classList.contains('checked'));
+  items.forEach(item=>{const cb=item.querySelector('input');cb.checked=!all;item.classList.toggle('checked',!all)});
+  updateSelectedCount();
+}
+function setDefCT(el,val){document.querySelectorAll('#defCTRow .ct-mini-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');defContentType=val}
+function goBulkStep1(){showBulkPanel(1)}
+
+function goBulkStep3(){
+  const checked=document.querySelectorAll('#pageChecklist .page-check-item.checked');
+  if(!checked.length)return showToast('Select at least one page','error');
+  const defSrc=document.getElementById('defSource').value.trim();
+  const defPlat=document.getElementById('defPlatform').value;
+  const defPpd=document.getElementById('defPpd').value;
+  const defTz=document.getElementById('defTimezone').value;
+  const selectedPages=Array.from(checked).map(item=>fetchedPages.find(p=>p.id===item.dataset.pgId)).filter(Boolean);
+  showBulkPanel(3);
+  document.getElementById('step3Banner').textContent=`Default: ${defPlat} · ${defSrc||'(set per page)'} · ${defPpd}/day · ${defContentType} · ${defTz}`;
+  document.getElementById('step3CountLabel').textContent=selectedPages.length+' pages';
+  renderPerPageList(selectedPages,defSrc,defPlat,defPpd,defTz);
+}
+
+function renderPerPageList(pages,defSrc,defPlat,defPpd,defTz){
+  pageOverrides={};
+  const container=document.getElementById('perPageList');container.innerHTML='';
+  pages.forEach((pg,i)=>{
+    const bg=BG[i%BG.length],tc=TC[i%TC.length];
+    pageOverrides[pg.id]={src:defSrc,plat:defPlat,ppd:defPpd,tz:defTz,ct:defContentType,custom:false,name:pg.name};
+    const ppdOpts=[1,2,3,4,5,6,7,8,9,10].map(n=>`<option ${n==defPpd?'selected':''}>${n}</option>`).join('');
+    const tzOpts=[['Asia/Karachi','PKT (GMT+5)'],['America/New_York','EST (GMT-5)'],['America/Los_Angeles','PST (GMT-8)'],['Europe/London','GMT+0'],['Asia/Dubai','GST (GMT+4)'],['Asia/Kolkata','IST (GMT+5:30)'],['UTC','UTC']].map(([v,l])=>`<option value="${v}" ${defTz===v?'selected':''}>${l}</option>`).join('');
+    const ctBtns=['image','video','both'].map(v=>`<button class="ct-mini-btn ${defContentType===v?'active':''}" onclick="setCTPer('${pg.id}',this,'${v}')" type="button">${v==='image'?'Img':v==='video'?'Reel':'Both'}</button>`).join('');
+    const row=document.createElement('div');row.className='per-page-row';row.dataset.pgId=pg.id;
+    row.innerHTML=`
+      <div class="per-page-header" onclick="togglePerPage(this)">
+        <div class="per-page-avatar" style="background:${bg};color:${tc}">${pg.name.charAt(0)}</div>
+        <div class="per-page-name">${pg.name}</div>
+        <div class="per-page-summary" id="summary_${pg.id}">${defPlat} · ${defSrc||'—'} · ${defPpd}/day · ${defContentType}</div>
+        <span class="badge-default" id="badge_${pg.id}">Using default</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="per-page-body" id="body_${pg.id}">
+        <div class="per-page-grid">
+          <div><label class="form-label" style="font-size:10px">Platform</label><select class="form-control" style="font-size:12px;padding:5px 7px" onchange="markCustom('${pg.id}',this,'plat')"><option value="youtube" ${defPlat==='youtube'?'selected':''}>▶️ YouTube</option><option value="instagram" ${defPlat==='instagram'?'selected':''}>📸 Instagram</option><option value="facebook" ${defPlat==='facebook'?'selected':''}>📘 Facebook</option><option value="tiktok" ${defPlat==='tiktok'?'selected':''}>🎵 TikTok</option></select></div>
+          <div><label class="form-label" style="font-size:10px">Source URL / Username</label><input type="text" class="form-control" style="font-size:12px;padding:5px 7px" value="${defSrc}" placeholder="@username or URL" oninput="markCustom('${pg.id}',this,'src')"></div>
+          <div><label class="form-label" style="font-size:10px">Posts / Day</label><select class="form-control" style="font-size:12px;padding:5px 7px" onchange="markCustom('${pg.id}',this,'ppd')">${ppdOpts}</select></div>
+          <div><label class="form-label" style="font-size:10px">Timezone</label><select class="form-control" style="font-size:12px;padding:5px 7px" onchange="markCustom('${pg.id}',this,'tz')">${tzOpts}</select></div>
+          <div><label class="form-label" style="font-size:10px">Content Type</label><div class="ct-mini" id="ctrow_${pg.id}">${ctBtns}</div></div>
+        </div>
+        <button type="button" class="reset-link" onclick="resetToDefault('${pg.id}','${defSrc}','${defPlat}','${defPpd}','${defTz}')">Reset to default</button>
+      </div>`;
+    container.appendChild(row);
+  });
+}
+
+function togglePerPage(header){const body=header.nextElementSibling;const chev=header.querySelector('.chevron');const open=body.classList.contains('open');body.classList.toggle('open',!open);chev.classList.toggle('open',!open)}
+function markCustom(pgId,el,field){pageOverrides[pgId][field]=el.value;pageOverrides[pgId].custom=true;document.getElementById('badge_'+pgId).textContent='Custom';document.getElementById('badge_'+pgId).className='badge-custom-pill';updateSummary(pgId)}
+function setCTPer(pgId,el,val){document.querySelectorAll('#ctrow_'+pgId+' .ct-mini-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');pageOverrides[pgId].ct=val;pageOverrides[pgId].custom=true;document.getElementById('badge_'+pgId).textContent='Custom';document.getElementById('badge_'+pgId).className='badge-custom-pill';updateSummary(pgId)}
+function updateSummary(pgId){const o=pageOverrides[pgId];document.getElementById('summary_'+pgId).textContent=`${o.plat} · ${o.src||'—'} · ${o.ppd}/day · ${o.ct}`}
+function resetToDefault(pgId,defSrc,defPlat,defPpd,defTz){pageOverrides[pgId]={...pageOverrides[pgId],src:defSrc,plat:defPlat,ppd:defPpd,tz:defTz,ct:defContentType,custom:false};document.getElementById('badge_'+pgId).textContent='Using default';document.getElementById('badge_'+pgId).className='badge-default';updateSummary(pgId)}
+
+function submitBulk(){
+  const rows=document.querySelectorAll('#perPageList .per-page-row');
+  const pagesData=Array.from(rows).map(row=>{const pgId=row.dataset.pgId;return{fbPageId:pgId,...pageOverrides[pgId]}});
+  if(!pagesData.length){showToast('No pages to add','error');return false}
+  const missing=pagesData.find(p=>!p.src);
+  if(missing){showToast('Set a source URL for all pages — expand any page marked "Using default" with no source','error');return false}
+  document.getElementById('bulkAccountIdInput').value=bulkAccountId;
+  document.getElementById('bulkPagesDataInput').value=JSON.stringify(pagesData);
+  return true;
+}
+</script>
+</body>
+</html>
